@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import type { Block, Ed, Row } from '../lib/data';
+import type { Block, Ed, ManSec, Row } from '../lib/data';
 
 export const FACE: Record<string, string> = { 손오공: 'ogong', 저팔계: 'palgye', 사오정: 'ojeong', 삼장법사: 'samjang' };
 /** 판의 말투에 맞춰 고릅니다. 초급판은 해요체, 성인판은 합니다체. */
@@ -13,7 +13,7 @@ export function Num({ n, cls = '' }: { n: number; cls?: string }) { return <span
 
 export function EdNav({ ed }: { ed: string }) {
   const p = usePathname();
-  const items = [[`/${ed}`, '놀이 길'], [`/${ed}/read`, '읽기 자료'], [`/${ed}/cards`, '카드 한 벌'], ['/record', '내 기록']];
+  const items = [[`/${ed}`, '놀이 설명서'], [`/${ed}/read`, '읽기 자료'], ['/record', '내 기록']];
   const on = (h: string) => (h === `/${ed}` ? p === h || p.startsWith(`/${ed}/play`) : p.startsWith(h));
   return (<>
     <div className="subnav">{items.map(([h, t]) => <Link key={h} href={h} className={`chip ${on(h) ? 'on' : ''}`}>{t}</Link>)}</div>
@@ -88,4 +88,26 @@ export function BookBody({ body, img }: { body: Block[]; img?: string }) {
     if (g.head && /먼저 (해|따져) 보고/.test(g.head.t || '')) return <details key={gi}><summary>{g.head.t}</summary><div className="gap">{inner}</div></details>;
     return <div key={gi}>{g.head && <h2>{g.head.t}</h2>}{inner}</div>;
   })}</div>);
+}
+
+const q3 = (t: string) => t.split(/(\s[123]\s)/).map((x, i) => (/^\s[123]\s$/.test(x) ? <span key={i}> <Num n={+x.trim()} /> </span> : x));
+/** 놀이 설명서의 한 덩이. ㄱ, ㄴ, ㄷ 줄은 누르면 마친 줄로 바뀝니다. */
+export function ManSteps({ sec }: { sec: ManSec }) {
+  const [at, setAt] = useState(0); let k = -1;
+  return (<div className="guide">{(() => {
+    const out: React.ReactNode[] = []; let list: React.ReactNode[] = []; let ul: React.ReactNode[] = [];
+    const flush = () => { if (list.length) { out.push(<ol key={`o${out.length}`}>{list}</ol>); list = []; } if (ul.length) { out.push(<ul key={`u${out.length}`} className="manli">{ul}</ul>); ul = []; } };
+    sec.items.forEach((it, i) => {
+      if (it.k === 'step') { if (ul.length) flush(); k += 1; const me = k; list.push(<li key={i} className={me < at ? 'done' : me === at ? 'now' : ''} onClick={() => setAt(me < at ? me : me + 1)}><i>{it.m}</i><span>{q3(it.t)}</span></li>); return; }
+      if (it.k === 'li') { if (list.length) flush(); ul.push(<li key={i}>{q3(it.t)}</li>); return; }
+      flush();
+      if (it.k === 'eg') out.push(<p key={i} className="note gap"><b>보기 </b>{it.t}</p>);
+      else if (it.t.length < 10) out.push(<h3 key={i} className="gap" style={{ fontSize: 16, color: 'var(--gold)', margin: '14px 0 6px' }}>{it.t}</h3>);
+      else out.push(<p key={i} className="gap" style={{ margin: '10px 0 0' }}>{q3(it.t)}</p>);
+    });
+    flush(); return out;
+  })()}</div>);
+}
+export function ManBox({ sec }: { sec: ManSec }) {
+  return <section className="card gap manbox"><h3>{sec.h}</h3><ManSteps sec={sec} /></section>;
 }

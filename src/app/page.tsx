@@ -30,12 +30,12 @@ export default function Home() {
       </section>
       <section className="sec">
         <h2>이곳에서 할 수 있는 일</h2>
-        <div className="grid g2">
-          <div className="card"><h3>카드 한 벌로 상에서</h3><p>판마다 상 차리는 법과 차례를 한 줄씩 짚어 줍니다. 전화기를 상 옆에 세워 두고, 시계와 함께 쓰십시오. 설명서를 들고 있지 않아도 됩니다.</p></div>
-          <div className="card"><h3>화면으로 해 보기</h3><p>카드가 손에 없을 때, 혼자 다시 해 보고 싶을 때 씁니다. 워드댄싱카드를 가르고 늘어놓고, 번호카드를 내려놓으며 소리 내어 말합니다. 글로 쓰는 것은 없습니다.</p></div>
-          <div className="card"><h3>더 하기</h3><p>상자에 든 카드를 다 해 보았다면 새 주제, 새 질문, 새 워드댄싱 세트를 더해 같은 놀이를 또 할 수 있습니다.</p></div>
-          <div className="card"><h3>읽기 자료와 내 기록</h3><p>카드북을 장마다 나누어 실었습니다. 어느 판을 몇 번 했는지는 이 기기에만 남깁니다. 점수와 순위는 없습니다.</p></div>
+        <div className="grid g3">
+          <div className="card"><h3>놀이 설명서</h3><p>판마다 차례를 한 줄씩 짚고, 시계를 켭니다. 전화기를 상 옆에 세워 두십시오.</p></div>
+          <div className="card"><h3>카드가 없을 때</h3><p>워드댄싱카드를 화면에서 가르고 늘어놓고, 번호카드를 내려놓으며 소리 내어 말합니다.</p></div>
+          <div className="card"><h3>더 해 보는 세트</h3><p>상자에 든 세트를 다 해 보았다면, 판마다 세 세트를 더 맞춰 볼 수 있습니다.</p></div>
         </div>
+        <p className="center gap"><Link href="/cho/read">읽기 자료</Link> · <Link href="/record">내 기록</Link></p>
       </section>
     </div>
   </main>);

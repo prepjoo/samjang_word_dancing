@@ -2,107 +2,65 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import type { Step } from '../../content/editions';
-import type { Block, CardSet, Ed, Page, Q, Topic } from '../lib/data';
-import { section } from '../lib/data';
-import type { FormId } from '../lib/make';
-import { addLog, hasPass, loadDone, loadMore, loadOpt, loadPass, saveOpt, type More } from '../lib/store';
+import type { CardSet, Ed, ManSec, Q, Topic } from '../lib/data';
+import { addLog, hasPass, loadDone, loadOpt, loadPass, saveOpt } from '../lib/store';
 import Dance from './Dance';
-import MorePanel from './More';
-import { Balance, BookBody, Clock, FACE, Flip, Num, Rows, shuffle, tx } from './ui';
+import { Balance, Clock, FACE, Flip, ManBox, ManSteps, Num, Rows, shuffle, tx } from './ui';
 
-type Guide = { todo: string[]; ready: string[]; steps: string[]; notes: string[] };
-type P = { ed: 'cho' | 'adult'; data: Ed; step: Step; page: Page; aiOn: boolean; more: More; setMore: (m: More) => void; done: (what: string) => void };
+type P = { ed: 'cho' | 'adult'; data: Ed; step: Step; done: (what: string) => void };
 const pick = <T,>(a: T[], not?: T) => { const b = a.length > 1 ? a.filter((x) => x !== not) : a; return b[Math.floor(Math.random() * b.length)]; };
-const paras = (bs: Block[]) => bs.filter((b) => b.k === 'p' || b.k === 'ul').flatMap((b) => (b.k === 'ul' ? b.items! : [b.t || '']));
 /** 그 칸의 말이 빠졌을 때 삼장법사가 짚는 물음. 설명서 셋째 판의 풀이를 따릅니다. */
 const askFor = (label: string, words: string[]) => (/방법/.test(label) && words.includes('어떻게?') ? '어떻게?' : /근거|이유|손실|이익/.test(label) ? '왜?' : /증명|문제/.test(label) ? '정말?' : '그래서?');
 
-export default function StepShell({ ed, data, step, page, guide, subGuide, prev, next }: { ed: 'cho' | 'adult'; data: Ed; step: Step; page: Page; guide: Guide; subGuide?: Guide; prev?: Step; next?: Step }) {
-  const [tab, setTab] = useState<'play' | 'table' | 'read'>('play'); const [env, setEnv] = useState({ open: true, ai: false, ready: false });
-  const [more, setMore] = useState<More>({ topics: [], questions: [], sets: [], sift: [] }); const [n, setN] = useState(0); const [pass, setPass] = useState(true); const [sub, setSub] = useState(false);
+/** 판 하나: 위에는 놀이 설명서의 차례, 아래에는 그 판을 화면에서 돕는 도구 하나. */
+export default function StepShell({ ed, data, step, man, boxes, prev, next }: { ed: 'cho' | 'adult'; data: Ed; step: Step; man?: ManSec; boxes: ManSec[]; prev?: Step; next?: Step }) {
+  const [n, setN] = useState(0); const [pass, setPass] = useState(true); const [fin, setFin] = useState(false);
+  const [two, setTwo] = useState(step.mins[0] === '없음');
   useEffect(() => {
-    setMore(loadMore(ed)); setN(loadDone()[`${ed}:${step.id}`]?.n || 0);
-    fetch('/api/pass').then((r) => r.json()).then((j: { open: boolean; ai: boolean }) => { setEnv({ ...j, ready: true }); setPass(j.open || hasPass(loadPass())); }).catch(() => setEnv({ open: true, ai: false, ready: true }));
+    setN(loadDone()[`${ed}:${step.id}`]?.n || 0);
+    fetch('/api/pass').then((r) => r.json()).then((j: { open: boolean }) => setPass(j.open || hasPass(loadPass()))).catch(() => {});
   }, [ed, step.id]);
   const done = (what: string) => { addLog(ed, step.id, what); setN((x) => x + 1); };
-  const locked = !step.free && !pass;
-  const p: P = { ed, data, step, page, aiOn: env.ai, more, setMore, done };
-  const kind = sub && step.sub ? step.sub.kind : step.kind;
-  const g = sub && subGuide ? subGuide : guide;
-  return (<main className="wrap">
-    <p className="muted" style={{ margin: 0 }}><Link href={`/${ed}`}>← 놀이 길</Link></p>
+  const mins = parseInt(two ? step.mins[1] : step.mins[0], 10) || 0;
+  const p: P = { ed, data, step, done };
+  return (<main className="wrap narrow">
+    <p className="muted" style={{ margin: 0 }}><Link href={`/${ed}`}>← {tx(ed, '놀이 설명서', '놀이 설명서')}</Link></p>
     <div className="shead">
       <div><span className="tag">{step.no} · 한 시간 판 {step.mins[0]} · 두 시간 판 {step.mins[1]}</span><h1>{step.name}</h1>
-        {g.todo.map((t, i) => <p key={i} style={{ maxWidth: 620 }}>{t}</p>)}
         {n > 0 && <span className="chip" style={{ color: 'var(--c3)' }}>✓ 이 기기에서 {n}번 함</span>}</div>
       <img src={`/img/${step.img}.jpg`} alt="" />
     </div>
-    {step.sub && <div className="row"><button className={`chip ${!sub ? 'on' : ''}`} onClick={() => setSub(false)}>{step.name}</button><button className={`chip ${sub ? 'on' : ''}`} onClick={() => setSub(true)}>두 시간 판 · {step.sub.name}</button></div>}
-    <div className="tabs" role="tablist">
-      <button role="tab" aria-selected={tab === 'play'} className={tab === 'play' ? 'on' : ''} onClick={() => setTab('play')}>화면으로 해 보기</button>
-      <button role="tab" aria-selected={tab === 'table'} className={tab === 'table' ? 'on' : ''} onClick={() => setTab('table')}>카드 한 벌로 상에서</button>
-      <button role="tab" aria-selected={tab === 'read'} className={tab === 'read' ? 'on' : ''} onClick={() => setTab('read')}>카드북 읽기</button>
-    </div>
-    {locked ? (<div className="card center"><h3>카드 상자에 든 코드로 열립니다</h3><p>여는 이야기, 첫째 판, 둘째 판은 누구나 해 볼 수 있습니다. 이 판은 카드 한 벌에 든 코드를 넣으면 열립니다.</p><Link className="btn pri" href="/pass">코드 넣기</Link></div>)
-      : tab === 'play' ? (<div key={kind}>
-        {kind === 'open' && <Open {...p} />}{kind === 'stubborn' && <Stubborn {...p} />}{kind === 'dance' && <DanceStep {...p} />}
-        {kind === 'speak' && <Speak {...p} />}{kind === 'omit' && <Omit {...p} />}{kind === 'sift' && <Sift {...p} />}{kind === 'five' && <Five {...p} />}
-      </div>)
-      : tab === 'table' ? <TableGuide ed={ed} g={g} mins={step.mins} onDone={() => done('상에서 함')} />
-      : (<div className="narrow"><BookBody body={section(page, '장면').length ? [{ k: 'h2', t: '장면' }, ...section(page, '장면'), { k: 'h2', t: '맞게 놓았나요?' }, ...section(page, '맞게 놓았나요?')] : page.body} img={step.img} /><Link className="btn gap" href={`/${ed}/read/${page.slug}`}>이 장 전체 읽기</Link></div>)}
-    <div className="row gap" style={{ justifyContent: 'space-between', marginTop: 34 }}>
+    <section className="card">
+      <div className="row" style={{ justifyContent: 'space-between' }}>
+        <h2 style={{ margin: 0 }}>{tx(ed, '이렇게 해요', '이렇게 합니다')}</h2>
+        {mins > 0 && <div className="row"><button className={`chip ${!two ? 'on' : ''}`} disabled={step.mins[0] === '없음'} onClick={() => setTwo(false)}>한 시간 판</button><button className={`chip ${two ? 'on' : ''}`} onClick={() => setTwo(true)}>두 시간 판</button></div>}
+      </div>
+      <p className="muted" style={{ margin: '6px 0 12px' }}>{tx(ed, '카드 한 벌을 상에 펼치고, 한 줄을 마칠 때마다 눌러요.', '카드 한 벌을 상에 펼치고, 한 줄을 마칠 때마다 누릅니다.')}</p>
+      {man && <ManSteps sec={man} />}
+      {mins > 0 && <div className="gap"><Clock key={mins} secs={mins * 60} /></div>}
+      <div className="row gap center"><button className="btn pri" disabled={fin} onClick={() => { done('상에서 이 판을 함'); setFin(true); }}>{fin ? tx(ed, '기록했어요', '기록했습니다') : tx(ed, '이 판을 마쳤어요', '이 판을 마쳤습니다')}</button></div>
+    </section>
+    {boxes.map((b) => <ManBox key={b.h} sec={b} />)}
+    <section className="sec" style={{ marginTop: 34 }}>
+      <h2 style={{ textAlign: 'left', marginBottom: 6 }}>{tx(ed, '카드가 없을 때 · 화면으로 해 보기', '카드가 없을 때 · 화면으로 해 보기')}</h2>
+      <p className="muted">{tx(ed, '카드 대신 화면을 써요. 말은 소리 내어 해요.', '카드 대신 화면을 씁니다. 말은 소리 내어 합니다.')}</p>
+      {!step.free && !pass ? (<div className="card center"><p>카드 상자에 든 코드를 넣으면 열립니다.</p><Link className="btn pri" href="/pass">코드 넣기</Link></div>)
+        : <div key={step.kind}>{step.kind === 'stubborn' && <Stubborn {...p} />}{step.kind === 'dance' && <DanceStep {...p} />}{step.kind === 'speak' && <Speak {...p} />}{step.kind === 'omit' && <Omit {...p} />}{step.kind === 'sift' && <Sift {...p} />}{step.kind === 'five' && <Five {...p} />}</div>}
+    </section>
+    <p className="gap"><Link href={`/${ed}/read/${step.page}`}>카드북에서 이 판의 장면 읽기 →</Link></p>
+    <div className="row gap" style={{ justifyContent: 'space-between', marginTop: 30 }}>
       {prev ? <Link className="btn sm ghost" href={`/${ed}/play/${prev.id}`}>← {prev.no}</Link> : <span />}
       {next ? <Link className="btn pri" href={`/${ed}/play/${next.id}`}>다음 · {next.no} {next.name} →</Link> : <Link className="btn pri" href="/record">내 기록 보기 →</Link>}
     </div>
   </main>);
 }
 
-/** 카드 한 벌을 놓고 상에서 할 때 보는 차례. 카드북의 '카드 놓기'를 한 줄씩 짚어 갑니다. */
-function TableGuide({ ed, g, mins, onDone }: { ed: string; g: Guide; mins: [string, string]; onDone: () => void }) {
-  const [at, setAt] = useState(0); const [two, setTwo] = useState(mins[0] === '없음'); const m = parseInt(two ? mins[1] : mins[0], 10) || 0; const [fin, setFin] = useState(false);
-  const ga = 'ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊ';
-  return (<div className="guide narrow">
-    <p className="note">{tx(ed, '전화기나 태블릿을 상 옆에 세워 두고, 한 줄을 마칠 때마다 눌러요. 놀이는 카드와 말로만 해요.', '전화기나 태블릿을 상 옆에 세워 두고, 한 줄을 마칠 때마다 누릅니다. 놀이는 카드와 말로만 합니다.')}</p>
-    {g.ready.length > 0 && <div className="card gap"><span className="tag">준비</span>{g.ready.map((t, i) => <p key={i} style={{ margin: '4px 0 0' }}>{t}</p>)}</div>}
-    <div className="row gap" style={{ justifyContent: 'space-between' }}>
-      <div className="row"><button className={`chip ${!two ? 'on' : ''}`} onClick={() => setTwo(false)} disabled={mins[0] === '없음'}>한 시간 판 {mins[0]}</button><button className={`chip ${two ? 'on' : ''}`} onClick={() => setTwo(true)}>두 시간 판 {mins[1]}</button></div>
-      {m > 0 && <Clock secs={m * 60} />}
-    </div>
-    <ol className="gap">{g.steps.map((t, i) => <li key={i} className={i < at ? 'done' : i === at ? 'now' : ''} onClick={() => setAt(i < at ? i : i + 1)}><i>{ga[i]}</i><span>{t}</span></li>)}</ol>
-    {g.notes.map((t, i) => <p key={i} className="muted gap">{t}</p>)}
-    <div className="row gap"><button className="btn pri" disabled={fin} onClick={() => { onDone(); setFin(true); }}>{fin ? '기록했어요' : '이 판을 마쳤어요'}</button><button className="btn sm ghost" onClick={() => { setAt(0); setFin(false); }}>처음부터</button></div>
-  </div>);
-}
-
-function AfterBook({ page }: { page: Page }) {
-  const b = section(page, '맞게 놓았나요?'); if (!b.length) return null;
-  return <details className="more"><summary>맞게 놓았나요? · 놀이 뒤에 해 보기</summary><BookBody body={b} /></details>;
-}
-
-function Open({ ed, data, page, done }: P) {
-  const story = section(page, '강가에 닿은 네 사람'); const box = story.find((b) => b.k === 'box'); const [at, setAt] = useState(0); const [fin, setFin] = useState(false);
-  const qs = ['왜?', '정말?', '그래서?'];
-  return (<div className="narrow">
-    <BookBody body={[{ k: 'h2', t: '강가에 닿은 네 사람' }, ...story.filter((b) => b.k !== 'box')]} />
-    {box && <div className="card gap">
-      <span className="tag">{box.t}</span>
-      <p className="muted">{tx(ed, '삼장법사처럼 물어 봐요. 물음을 누르면 다음 마디가 나와요.', '삼장법사처럼 물어봅니다. 물음을 누르면 다음 마디가 나옵니다.')}</p>
-      <ol className="readout">{box.items!.slice(0, at + 1).map((t, i) => <li key={i}><Num n={+t[0]} /><div>{t.slice(2)}</div></li>)}
-        {at >= 3 && <li><Num n={1} /><div><span className="lab" style={{ color: 'var(--gold)', fontWeight: 700, fontSize: 12 }}>1을 다시</span><br />{tx(ed, '처음 한 말을 다른 말로 한 번 더 해요. 여러분이라면 어떻게 말할까요?', '처음 한 말을 다른 말로 한 번 더 합니다. 여러분이라면 어떻게 말하겠습니까?')}</div></li>}</ol>
-      {at < 3 && <div className="bubble"><img src="/img/samjang-face.png" alt="삼장법사" /><div><button className="btn gold" onClick={() => setAt(at + 1)}><b>“{qs[at]}”</b></button></div></div>}
-    </div>}
-    <BookBody body={page.body.filter((_, i) => i >= page.body.findIndex((b) => b.k === 'h2' && b.t?.startsWith('듣는 사람')))} />
-    <div className="card"><Rows rows={data.ask.lines.map((l) => ({ h: `${l.q} → ${l.to}`, t: l.t }))} /></div>
-    <button className="btn pri gap" disabled={fin} onClick={() => { done('여는 이야기를 읽음'); setFin(true); }}>{fin ? '기록했어요' : tx(ed, '다 읽었어요', '다 읽었습니다')}</button>
-  </div>);
-}
-
 function TopicCard({ t }: { t?: Topic }) {
-  return (<div className="qcard"><div className="pc txt"><span className="nm">주제카드{t?.made ? ' · 더한 주제' : t ? ` · 주제-${t.no}` : ''}</span>{t ? t.lines.map((l, i) => <div key={i}>{l}</div>) : <span className="muted">주제를 뽑아요</span>}</div></div>);
+  return (<div className="qcard"><div className="pc txt"><span className="nm">주제카드{t ? ` · 주제-${t.no}` : ''}</span>{t ? t.lines.map((l, i) => <div key={i}>{l}</div>) : <span className="muted">주제를 뽑아요</span>}</div></div>);
 }
 
-function Stubborn({ ed, data, page, aiOn, more, setMore, done }: P) {
-  const topics = useMemo(() => [...data.topics, ...more.topics], [data, more]);
+function Stubborn({ ed, data, done }: P) {
+  const topics = data.topics;
   const [t, setT] = useState<Topic>(); const [open, setOpen] = useState<number[]>([]); const [mine, setMine] = useState<number>(); const [q, setQ] = useState<string>(); const [end, setEnd] = useState(false);
   const disciples = data.roles.slice(0, 3); const sam = data.roles[3];
   const draw = () => { const i = pick([0, 1, 2], mine); setMine(i); setOpen([i]); setQ(undefined); setEnd(false); };
@@ -128,36 +86,37 @@ function Stubborn({ ed, data, page, aiOn, more, setMore, done }: P) {
       <button className="btn sm gap" onClick={() => setEnd(true)}>판을 맺는 물음 읽기</button>
       {end && <><p className="said">{sam.rows.find((r) => r.h === '판을 맺는 물음')?.t}</p><button className="btn pri" onClick={() => { done(`주제 하나 · ${t ? t.lines.join(' ') : ''}`); setEnd(false); setT(pick(topics, t)); draw(); }}>{tx(ed, '주제 하나 마쳤어요 · 새 주제로', '주제 하나를 마쳤습니다 · 새 주제로')}</button></>}
     </div>
-    <AfterBook page={page} />
-    <MorePanel ed={ed} kind="topic" aiOn={aiOn} more={more} onChange={setMore} />
   </div>);
 }
 
-function DanceStep({ ed, data, page, aiOn, more, setMore, done }: P) {
-  const base = data.sets; const warm: CardSet | null = ed === 'adult' ? { ...base[0], name: '프렙 석 장 먼저', cards: [base[0].cards[0], base[0].cards[1], base[0].cards[2]] } : null;
-  const all = [...(warm ? [warm] : []), ...base, ...more.sets]; const [i, setI] = useState(0); const [chain, setChain] = useState(false);
-  const [form, setForm] = useState<FormId>(ed === 'cho' ? 'base' : '프렙'); const set = all[Math.min(i, all.length - 1)];
-  const mine = paras(section(page, '맞게 놓았나요?').slice(-1))[0];
-  const story = ed === 'adult' ? [base[2], base[0], base[1]] : [];
+function DanceStep({ ed, data, done }: P) {
+  const sets = data.sets; const base = sets.filter((x) => !x.extra); const extra = sets.filter((x) => x.extra);
+  const warm: CardSet | null = ed === 'adult' ? { ...base[0], name: '프렙 석 장 먼저', cards: [base[0].cards[0], base[0].cards[1], base[0].cards[2]] } : null;
+  const all = [...(warm ? [warm] : []), ...sets]; const [i, setI] = useState(0); const [chain, setChain] = useState(false);
+  const set = all[Math.min(i, all.length - 1)];
+  const pack = set.extra ? extra : base; const by = (nm: string) => pack.find((x) => x.name.startsWith(nm))!;
+  const story = ed === 'adult' ? [by('크립'), by('프렙'), by('아하')] : [];
+  const label = (s: CardSet) => (s.name.startsWith('(') ? `${s.name} 세트` : s.name);
+  const chip = (s: CardSet) => { const k = all.indexOf(s); return <button key={k} className={`chip ${k === i && !chain ? 'on' : ''}`} onClick={() => { setI(k); setChain(false); }}>{label(s)}</button>; };
   return (<div>
-    <div className="row" style={{ marginBottom: 12 }}>{all.map((s, k) => <button key={k} className={`chip ${k === i && !chain ? 'on' : ''}`} onClick={() => { setI(k); setChain(false); }}>{s.made ? `${s.name} ${k - all.length + more.sets.length + 1}` : s.name.startsWith('(') ? `${s.name} 세트` : s.name}</button>)}
+    <div className="row" style={{ marginBottom: 8 }}><span className="muted" style={{ minWidth: 92 }}>상자에 든 세트</span>{all.filter((s) => !s.extra).map(chip)}</div>
+    <div className="row" style={{ marginBottom: 12 }}><span className="muted" style={{ minWidth: 92 }}>더 해 보는 세트</span>{extra.map(chip)}
       {ed === 'adult' && <button className={`chip ${chain ? 'on' : ''}`} onClick={() => setChain(!chain)}>세 세트 이어 읽기</button>}</div>
+    {set.extra && !chain && <p className="note" style={{ margin: '0 0 10px' }}>{tx(ed, '상자에 없는 세트예요. 카드 한 벌을 다 해 본 뒤, 같은 놀이를 한 번 더 하도록 화면에만 둔 세트예요.', '상자에 없는 세트입니다. 카드 한 벌을 다 해 본 뒤, 같은 놀이를 한 번 더 하도록 화면에만 둔 세트입니다.')}</p>}
     {chain ? (<div className="card"><p>크립, 프렙, 아하 차례로 이어 읽으면 한 사람의 이야기가 됩니다.</p>{story.map((s) => <div key={s.name} className="gap"><h3>{s.name} · {s.question}</h3><ol className="readout">{s.cards.filter((c) => c.n).map((c) => <li key={c.id}><Num n={c.n} /><div><span className="lab">{c.label} {c.mark}</span><br />{c.text}</div></li>)}</ol></div>)}</div>)
-      : <Dance key={set.name + set.cards[0].id + set.cards.length} ed={ed} data={data} set={set} tryMine={mine} onDone={done} />}
-    {ed === 'adult' && <div className="row gap"><span className="muted">더 만들 짜임:</span>{(['프렙', '아하', '크립'] as FormId[]).map((f) => <button key={f} className={`chip ${form === f ? 'on' : ''}`} onClick={() => setForm(f)}>{f}</button>)}</div>}
-    <MorePanel ed={ed} kind="set" form={form} aiOn={aiOn} more={more} onChange={(m) => { setMore(m); if (m.sets.length > more.sets.length) { setI((warm ? 1 : 0) + base.length + m.sets.length - 1); setChain(false); } }} />
+      : <Dance key={set.name + set.cards[0].id + set.cards.length} ed={ed} data={data} set={set} onDone={done} />}
   </div>);
 }
 
 function QCard({ q, side, lotus, foot }: { q: Q; side: 'easy' | 'deep'; lotus: boolean; foot: string }) {
-  return (<div className="qcard"><div className="pc txt"><span className="nm">{lotus ? '연꽃카드' : '질문카드'} · {q.made ? '더한 질문' : `${side === 'easy' ? '쉬운' : '깊은'} 질문-${q.no}`}</span>
+  return (<div className="qcard"><div className="pc txt"><span className="nm">{lotus ? '연꽃카드' : '질문카드'} · {`${side === 'easy' ? '쉬운' : '깊은'} 질문-${q.no}`}</span>
     {side === 'deep' && q.term && <><div className="term">{q.term}</div><div className="teach">{q.teach}</div></>}
     <div>{side === 'easy' ? q.easy : q.deep}</div><div className="muted" style={{ fontFamily: 'Noto Sans KR', fontWeight: 400, marginTop: 14 }}>{foot}</div></div></div>);
 }
 
-function Speak({ ed, data, page, aiOn, more, setMore, done }: P) {
+function Speak({ ed, data, done }: P) {
   const [lotus, setLotus] = useState(false); useEffect(() => setLotus(!!loadOpt().lotus), []);
-  const deck = useMemo(() => [...data.questions, ...more.questions, ...(lotus ? data.lotus : [])], [data, more, lotus]);
+  const deck = useMemo(() => [...data.questions, ...(lotus ? data.lotus : [])], [data, lotus]);
   const [q, setQ] = useState<Q>(); const [side, setSide] = useState<'easy' | 'deep'>('easy'); const [swapped, setSwapped] = useState(false);
   const [form, setForm] = useState(0); const [at, setAt] = useState(0); const [no, setNo] = useState(0); const [stuck, setStuck] = useState(false); const [turn, setTurn] = useState(0);
   const seq = ed === 'adult' ? data.forms[form].seq : [{ n: 1, label: '주장' }, { n: 2, label: '근거' }, { n: 3, label: '증명' }, { n: 1, label: '1을 다시' }];
@@ -191,16 +150,14 @@ function Speak({ ed, data, page, aiOn, more, setMore, done }: P) {
           <button className="btn pri gap" onClick={() => { setTurn(turn + 1); draw(); }}>{tx(ed, '다음 사람 차례 · 새 질문', '다음 사람 차례 · 새 질문')}</button></div>}
       </div>
     </div>
-    <AfterBook page={page} />
-    <MorePanel ed={ed} kind="question" aiOn={aiOn} more={more} onChange={setMore} />
   </div>);
 }
 
-function Omit({ ed, data, aiOn, more, setMore, done }: P) {
-  const [mode, setMode] = useState<'with' | 'solo'>('with'); const topics = useMemo(() => [...data.topics, ...more.topics], [data, more]);
+function Omit({ ed, data, done }: P) {
+  const [mode, setMode] = useState<'with' | 'solo'>('with'); const topics = data.topics;
   const [t, setT] = useState<Topic>(); const [hid, setHid] = useState(0); const [show, setShow] = useState(false);
   // 혼자 할 때: 워드댄싱카드의 문장에서 번호 하나를 뺀 말을 보여 주고, 빠진 번호를 찾습니다.
-  const sets = useMemo(() => [...data.sets, ...more.sets], [data, more]);
+  const sets = data.sets;
   const make = () => { const s = pick(sets); const first = [1, 2, 3].map((n) => s.cards.find((c) => c.n === n)).filter(Boolean) as CardSet['cards']; const out = pick(first.map((c) => c.n)); return { s, out, said: s.cards.filter((c) => c.n !== 0 && first.includes(c) && c.n !== out), miss: first.find((c) => c.n === out)! }; };
   const [ex, setEx] = useState<ReturnType<typeof make>>(); const [guess, setGuess] = useState(0);
   const speak = (text: string) => { try { const u = new SpeechSynthesisUtterance(text); u.lang = 'ko-KR'; u.rate = 0.95; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch { /* 소리를 못 내는 기기 */ } };
@@ -223,17 +180,16 @@ function Omit({ ed, data, aiOn, more, setMore, done }: P) {
             {guess > 0 && guess !== ex.out && <p className="note gap">{tx(ed, '다시 들어 봐요. 하고 싶은 말, 까닭, 누구나 확인할 수 있는 것 가운데 무엇이 없나요?', '다시 들어 봅니다. 하고 싶은 말, 까닭, 누구나 확인할 수 있는 것 가운데 무엇이 없습니까?')}</p>}
             {guess === ex.out && <div className="gap"><p className="said ok"><Num n={ex.out} /> {ex.out === 2 ? '가' : '이'} {tx(ed, '빠졌어요', '빠졌습니다')}</p><p>{tx(ed, '빠진 마디를 채우면: ', '빠진 마디를 채우면: ')}<b>{ex.miss.text}</b></p><button className="btn pri" onClick={() => { setEx(make()); setGuess(0); }}>하나 더</button></div>}</>}
       </div>)}
-    <MorePanel ed={ed} kind="topic" aiOn={aiOn} more={more} onChange={setMore} />
   </div>);
 }
 
-function Sift({ ed, data, page, aiOn, more, setMore, done }: P) {
-  const items = useMemo(() => [...(data.sift || []), ...more.sift, ...data.sets.map((s) => { const c = s.cards.find((x) => x.n === 0)!; return { text: c.text, problem: c.why || '', check: '', ask: '', made: undefined, trap: s.name }; })], [data, more]) as (NonNullable<Ed['sift']>[number] & { trap?: string })[];
+function Sift({ ed, data, done }: P) {
+  const items = useMemo(() => [...(data.sift || []), ...data.sets.map((s) => { const c = s.cards.find((x) => x.n === 0)!; return { text: c.text, problem: c.why || '', check: '', ask: '', trap: s.name }; })], [data]) as (NonNullable<Ed['sift']>[number] & { trap?: string })[];
   const [i, setI] = useState(0); const [g, setG] = useState(''); const it = items[i]; const checks = data.proof?.rows || [];
   return (<div className="narrow">
     <div className="card"><span className="tag">증명점검카드 · {data.proof?.pic.slice(1).join(' ')}</span><div className="gap"><Rows rows={checks} /></div></div>
     <div className="card gap">
-      <span className="tag">{it.trap ? `워드댄싱카드 ${it.trap}의 함정` : it.made ? '더한 보기' : `보기 ${'ㄱㄴㄷㄹㅁㅂㅅㅇ'[i] || ''}`} · {i + 1} / {items.length}</span>
+      <span className="tag">{it.trap ? `워드댄싱카드 ${it.trap}의 함정` : `보기 ${'ㄱㄴㄷㄹㅁㅂㅅㅇ'[i] || ''}`} · {i + 1} / {items.length}</span>
       <p className="said" style={{ textAlign: 'left', fontSize: 'clamp(19px,3.4vw,24px)' }}>{it.text}</p>
       <p className="muted">소리 내어 읽고, 네 질문 가운데 어디에 걸리는지, 무엇을 물으면 증명이 될지 말합니다.</p>
       <div className="row">{checks.map((c) => <button key={c.h} className={`chip ${g === c.h ? 'on' : ''}`} onClick={() => setG(c.h)}>{c.h}</button>)}</div>
@@ -246,13 +202,11 @@ function Sift({ ed, data, page, aiOn, more, setMore, done }: P) {
         {i < items.length - 1 ? <button className="btn pri" disabled={!g} onClick={() => { setI(i + 1); setG(''); }}>다음 보기 →</button> : <button className="btn pri" disabled={!g} onClick={() => { done('걸러내기를 끝까지 함'); setI(0); setG(''); }}>끝까지 했습니다</button>}</div>
     </div>
     <p className="muted gap">같은 기준을 어느 쪽 정보에든 똑같이 댑니다. 내 생각과 맞는 말일수록 한 번 더 확인합니다. 점수는 세지 않습니다.</p>
-    <AfterBook page={page} />
-    <MorePanel ed={ed} kind="sift" aiOn={aiOn} more={more} onChange={setMore} />
   </div>);
 }
 
-function Five({ ed, data, page, more, done }: P) {
-  const deck = useMemo(() => [...data.questions, ...more.questions], [data, more]);
+function Five({ ed, data, done }: P) {
+  const deck = data.questions;
   const [q, setQ] = useState<Q>(); const [five, setFive] = useState(ed === 'adult'); const [at, setAt] = useState(0); const [hi, setHi] = useState(false); const [run, setRun] = useState(0);
   const names = ['엄지', '검지', '중지', '약지', '새끼손가락'];
   const say = [tx(ed, '듣는 사람이 무엇을 궁금해할지 떠올려요.', '듣는 사람이 무엇을 궁금해할지, 어디에서 "그건 아닌데?" 할지 떠올립니다.'), '1', '2', '3', tx(ed, '처음 말을 다른 말로 한 번 더 해요.', '처음 말을 다른 말로 한 번 더 합니다.')];
@@ -282,6 +236,5 @@ function Five({ ed, data, page, more, done }: P) {
         <button className="btn gap" onClick={start}>다음 사람 차례</button>
       </>}
     </div>
-    <AfterBook page={page} />
   </div>);
 }

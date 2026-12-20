@@ -77,7 +77,7 @@ export default function Dance({ ed, data, set, onDone, tryMine }: { ed: 'cho' | 
   };
   const full = slotIds.every((s) => place[s]);
   return (<div>
-    <div className="qbar">{set.question}{set.note && <small>{set.note}</small>}{set.made && <small>더 만든 세트 · 연습용으로 지은 문장입니다.</small>}</div>
+    <div className="qbar">{set.question}{set.note && <small>{set.note}</small>}</div>
     <div className="dance">
       <div data-drop="pile">
         <h4>섞인 카드 · 글 면 {pile.length > 0 && `(${pile.length}장)`}</h4>
