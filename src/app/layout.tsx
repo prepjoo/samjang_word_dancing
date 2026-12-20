@@ -4,7 +4,7 @@ import './globals.css';
 
 export const metadata: Metadata = {
   title: '삼장법사의 워드댄싱',
-  description: '삼지작법으로 세 마디 말하기를 익히는 카드 놀이. 카드 한 벌과 함께 쓰는 차례 안내, 화면으로 하는 연습, 카드북 읽기 자료.',
+  description: '삼지작법으로 세 마디 말하기를 익히는 카드 놀이. 판마다 놀이 순서, 화면에서 해 보는 카드 탁자, 카드북 읽기 자료.',
 };
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#1b2a52' };
 

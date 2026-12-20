@@ -157,3 +157,75 @@ table.rec{width:100%;border-collapse:collapse;font-size:15px}table.rec td,table.
 @media(max-width:560px){.pan a{grid-template-columns:70px 1fr}.pan img{width:70px;height:70px}.pan .stamp{grid-column:2}}
 .boxlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:0;padding:0;list-style:none}
 .boxlist li{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px;display:flex;justify-content:space-between;gap:8px;font-size:15px}
+/* 워드댄싱 탁자 (카드 테이블 앱에서 옮김) */
+.tbl{display:flex;flex-direction:column;gap:10px}
+.tbl .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:44px}
+.tbl .msg{font-size:15px;font-weight:500;color:#7a4a00;background:#fff5d6;border:1px solid var(--gold2);border-radius:10px;padding:6px 12px}
+.stagewrap{width:100%;position:relative;border-radius:18px;background:#16294b;background-image:radial-gradient(ellipse at 50% 30%,#2a4d86 0%,#16294b 60%,#0f1d38 100%);box-shadow:inset 0 0 0 2px rgba(233,205,133,.55),0 10px 30px rgba(20,30,60,.25);overflow:hidden;touch-action:none}
+.stage{position:absolute;left:0;top:0;transform-origin:0 0}
+.zone{position:absolute;border:2px dashed rgba(233,205,133,.55);border-radius:12px;background:rgba(255,255,255,.04)}
+.zone.pile{background:rgba(8,16,34,.4)}
+.zlabel{position:absolute;left:0;right:0;display:flex;gap:6px;align-items:center;justify-content:center;font-size:14px;color:#f4eedd;white-space:nowrap}
+.zlabel.slot{top:100%;margin-top:4px}.zlabel.pile{top:8px;justify-content:flex-start;padding-left:12px;font-family:'Noto Serif KR',serif;font-weight:700;font-size:15px}
+.dt{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;color:#fff;font-style:normal;font-weight:700;font-size:13px;font-family:'Noto Serif KR',serif}
+.dt.d1{background:var(--c1)}.dt.d2{background:var(--c2)}.dt.d3{background:var(--c3)}.dt.big{width:52px;height:52px;font-size:30px;margin-top:22px}
+.deckstack{position:absolute;padding:0;border:0;background:none;cursor:pointer}
+.pc-back{position:absolute;display:grid;place-items:end center;border-radius:10px;background:#1b2a52 url(/img/back-topic.jpg) center/cover;border:1.5px solid var(--gold);box-shadow:0 8px 18px rgba(0,0,0,.45);padding-bottom:10px}
+.pc-back span{font-size:11px;font-weight:700;color:#1b2a52;background:rgba(255,250,238,.9);border-radius:99px;padding:2px 9px}
+.pcd{position:absolute;cursor:grab;transition:left .45s cubic-bezier(.2,.8,.2,1),top .45s cubic-bezier(.2,.8,.2,1),transform .3s;perspective:700px;user-select:none;-webkit-user-select:none;touch-action:none}
+.pcd.drag{transition:none;cursor:grabbing}.pcd.sel .face{outline:3px solid #ffd36b;outline-offset:2px}.pcd.shake{animation:shake2 .5s}
+@keyframes shake2{20%{margin-left:-7px}40%{margin-left:7px}60%{margin-left:-5px}80%{margin-left:4px}}
+.flipper{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}.flipper.flipped{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:10px;border:1.5px solid var(--gold);backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 8px 16px rgba(0,0,0,.35);overflow:hidden}
+.face.text{background:var(--paper);color:var(--ink);padding:9px 10px;display:flex;flex-direction:column;gap:5px}
+.face.text .tag{font-size:10px;color:var(--gold);font-weight:700}.face.text .qq{font-size:9.5px;line-height:1.35;color:var(--ink2);border-bottom:1px solid var(--line);padding-bottom:4px}
+.face.text .tx{font-size:13.5px;line-height:1.5;font-weight:500;word-break:keep-all}.face.text .tx.lg{font-size:12.5px}.face.text .tx.xl{font-size:11.5px;line-height:1.42}
+.face.fpic{transform:rotateY(180deg);background-size:cover;background-position:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:8px}
+.face.fpic .tag2{position:absolute;left:8px;top:6px;font-size:9.5px;font-weight:700;background:rgba(255,250,238,.9);border-radius:6px;padding:1px 5px}
+.face.fpic b{font-family:'Noto Serif KR',serif;font-size:16px;background:rgba(255,250,238,.92);border-radius:8px;padding:2px 8px}.face.fpic b.trap{color:#7a1c1c}
+.face.fpic em{font-style:normal;font-size:10.5px;line-height:1.4;background:rgba(255,251,240,.95);border-radius:6px;padding:4px 6px;color:#5a2020}
+.handp{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:14px;background:var(--paper);border:2px solid var(--gold);box-shadow:var(--sh);position:sticky;bottom:10px;z-index:20}
+.handcard{margin:0;font-size:17px;line-height:1.6;font-weight:500}
+/* 카드 더미 */
+.deckbox{margin:6px 0 10px}.deckrow{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start;justify-content:center}
+.pileside{display:flex;flex-direction:column;align-items:center;gap:10px}
+.pilestack{position:relative;padding:0;border:0;background:none;cursor:pointer;margin:6px 14px 0 0}
+.pilestack .pc-back{background-size:cover}.pilestack.mixing .pc-back:nth-child(odd){animation:mixa .5s}.pilestack.mixing .pc-back:nth-child(even){animation:mixb .5s}
+@keyframes mixa{50%{transform:translateX(-46px) rotate(-8deg)}}@keyframes mixb{50%{transform:translateX(46px) rotate(8deg)}}
+.pc-back.img{background-position:center}
+.drawside{display:flex;flex-direction:column;align-items:center;gap:10px}
+.drawn{position:relative;perspective:900px}.drawn .flipper{transition:transform .6s}
+.drawn.empty{border:2px dashed var(--line);border-radius:14px;display:grid;place-items:center;color:var(--ink2);font-size:14px;padding:16px;text-align:center}
+.face.text.big{padding:0}
+.fan{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:14px;padding:12px;border-radius:14px;background:#16294b}
+.fanc{position:relative;width:70px;height:98px;border:1.5px solid var(--gold);cursor:pointer;transition:transform .15s}.fanc:hover{transform:translateY(-8px)!important}.fanc span{font-size:8px;padding:1px 5px}
+.halves{position:absolute;inset:0;display:grid;grid-template-rows:1fr auto 1fr;padding:22px 14px 14px;text-align:center;font-family:'Noto Serif KR',serif;font-weight:600;font-size:15px;line-height:1.42}
+.halves .nm{position:absolute;left:10px;top:6px;font:700 11px 'Noto Sans KR';color:var(--ink2)}
+.halves .h{display:flex;flex-direction:column;justify-content:center;gap:6px}.halves .h small{font:700 11px 'Noto Sans KR';color:var(--gold)}
+.halves .h.flip{transform:rotate(180deg)}.halves .slash{height:2px;background:linear-gradient(90deg,transparent,var(--gold2),transparent);transform:rotate(-6deg);margin:4px 0}
+.halves .term{display:block;color:var(--gold);font-size:19px}.halves .teach{display:block;font-size:13px;color:var(--ink2);font-weight:500;margin-bottom:4px}
+.cardpic{position:absolute;inset:0;background:url(/img/frame1.jpg) center/cover;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.cardpic img{height:62%;width:auto}.cardpic b{font-family:'Noto Serif KR',serif;font-size:19px;background:rgba(255,250,238,.92);border-radius:8px;padding:0 10px}.cardpic small{background:rgba(255,250,238,.92);border-radius:6px;padding:0 8px;font-weight:700}
+.cardpic .nm,.cardtext .nm{position:absolute;left:10px;top:6px;font-size:11px;font-weight:700;color:var(--ink2)}
+.cardtext{position:absolute;inset:0;padding:24px 14px 12px;overflow:auto;text-align:left}.cardtext h4{font-family:'Noto Serif KR',serif;font-size:18px;margin:0 0 6px}
+.cardtext dl{margin:0;display:grid;gap:4px}.cardtext dt{font-weight:700;color:var(--gold)}.cardtext dd{margin:0}.cardtext dt{font-size:11.5px}.cardtext dd{font-size:13px;line-height:1.45}
+/* 다섯 손가락 */
+.handsvg{width:min(250px,70vw);height:auto;margin:6px auto 0;display:block}
+.handsvg .palm{fill:#f1c99b;stroke:#c99a66;stroke-width:2}
+.handsvg .fg{fill:#f6d6ae;stroke:#c99a66;stroke-width:2;transition:transform .45s,fill .3s;transform-box:fill-box;transform-origin:center bottom}
+.handsvg .fg.off{transform:scaleY(.3)}.handsvg .fg.now{fill:#ffe39a;stroke:var(--gold);stroke-width:3.5}
+.fingerline{font-size:18px;line-height:1.6;margin:8px auto 0;max-width:520px;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:center}
+.fingers{list-style:none;padding:0;margin:14px auto 0;max-width:560px;display:grid;gap:6px;text-align:left}
+.fingers li{padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:15px}.fingers li.done{opacity:.45}.fingers li.now{border-color:var(--gold);box-shadow:0 0 0 3px rgba(233,205,133,.5)}
+.hiwrap{display:flex;justify-content:center;align-items:center;gap:6px;height:150px;font-size:72px}
+.hiwrap .l{animation:hl .7s ease-in-out}.hiwrap .r{animation:hr .7s ease-in-out}.hiwrap .clap{font-family:'Noto Serif KR',serif;font-weight:900;font-size:30px;color:var(--gold);animation:pop .7s}
+@keyframes hl{0%{transform:translateX(-60px) rotate(-20deg)}60%{transform:translateX(8px)}}@keyframes hr{0%{transform:translateX(60px) rotate(20deg)}60%{transform:translateX(-8px)}}
+.minds{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:8px}
+.mindcard{width:150px;height:210px;padding:0;border:0;background:none;cursor:pointer;perspective:800px}
+.face.num2{background-size:cover;background-position:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}.face.num2 small{background:rgba(255,250,238,.9);border-radius:6px;padding:1px 8px;font-size:12px;font-weight:700}
+.face.back2{transform:rotateY(180deg);background:var(--paper);padding:26px 12px 12px;text-align:left}.face.back2 .nm{position:absolute;left:10px;top:6px;font-size:11px;font-weight:700;color:var(--ink2)}
+.face.back2 h4{font-family:'Noto Serif KR',serif;font-size:24px;margin:0 0 8px;color:var(--gold)}.face.back2 p{font-size:14.5px;margin:0}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 18px}
+.seg button{border:2px solid var(--line);background:var(--paper);border-radius:14px;padding:10px 12px;text-align:left;display:flex;flex-direction:column;gap:2px}
+.seg button b{font-family:'Noto Serif KR',serif;font-size:17px}.seg button small{color:var(--ink2);font-size:13px}
+.seg button.on{border-color:var(--ink);background:var(--ink);color:#fff8e6}.seg button.on small{color:#e9dcb8}

@@ -13,7 +13,7 @@ export function Num({ n, cls = '' }: { n: number; cls?: string }) { return <span
 
 export function EdNav({ ed }: { ed: string }) {
   const p = usePathname();
-  const items = [[`/${ed}`, '놀이 설명서'], [`/${ed}/read`, '읽기 자료'], ['/record', '내 기록']];
+  const items = [[`/${ed}`, '놀이 차례'], [`/${ed}/read`, '읽기 자료'], ['/record', '내 기록']];
   const on = (h: string) => (h === `/${ed}` ? p === h || p.startsWith(`/${ed}/play`) : p.startsWith(h));
   return (<>
     <div className="subnav">{items.map(([h, t]) => <Link key={h} href={h} className={`chip ${on(h) ? 'on' : ''}`}>{t}</Link>)}</div>
@@ -44,7 +44,7 @@ export function Balance({ ed, b }: { ed: string; b: Ed['balance'][number] }) {
     : '빈 쪽만 채워 한 번 더 말합니다. 손실과 이익은 듣는 사람의 것입니다.';
   return (<div className="bal">
     <span className="tag">균형체크 · {b.title}</span>
-    <p className="muted center" style={{ margin: 0 }}>{tx(ed, '들은 쪽을 눌러 손가락을 얹어요.', '들은 쪽을 눌러 손가락을 얹습니다.')}</p>
+    <p className="muted center" style={{ margin: 0 }}>{tx(ed, '들은 말이 있는 쪽을 눌러요. 생각과 사실 둘 다 들었으면 두 쪽 다 눌러요.', '들은 말이 있는 쪽을 누릅니다. 두 쪽 다 들었으면 두 쪽 다 누릅니다.')}</p>
     <svg className="tg" viewBox="-4 -4 108 108" role="group" aria-label={b.title}>
       <circle cx="50" cy="50" r="50" fill="#fff" stroke="#1b1b1b" strokeWidth="1.5" onClick={() => { setL(!l); setShown(false); }} opacity={l ? 1 : 0.82} />
       <path d="M50 0A50 50 0 0 0 50 100A25 25 0 0 0 50 50A25 25 0 0 1 50 0Z" fill="#1b1b1b" onClick={() => { setD(!d); setShown(false); }} opacity={d ? 1 : 0.78} />

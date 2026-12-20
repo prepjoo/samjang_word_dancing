@@ -7,7 +7,7 @@ export default function Home() {
     <section className="hero">
       <span className="tag">삼지작법으로 세 마디 말하기를 익히는 카드 놀이</span>
       <h1>삼장법사의 워드댄싱</h1>
-      <p className="lead">둘에서 넷이 한 상에 앉아, 카드를 섞고, 가르고, 내려놓으며 말로만 합니다. 이곳은 그 카드 한 벌과 함께 쓰는 자리입니다.</p>
+      <p className="lead">둘에서 넷이 한 상에 앉아, 카드를 섞고, 가르고, 내려놓으며 말로만 하는 놀이입니다. 상자 속 카드와 함께 쓰고, 카드가 없을 때는 화면에서 해 봅니다.</p>
       <div className="row center"><Link className="btn pri" href="/cho">초급판 시작하기</Link><Link className="btn" href="/adult">성인판 시작하기</Link></div>
       <div className="four">{['ogong', 'palgye', 'ojeong', 'samjang'].map((f) => <img key={f} src={`/img/${f}.png`} alt="" />)}</div>
     </section>
@@ -31,9 +31,9 @@ export default function Home() {
       <section className="sec">
         <h2>이곳에서 할 수 있는 일</h2>
         <div className="grid g3">
-          <div className="card"><h3>놀이 설명서</h3><p>판마다 차례를 한 줄씩 짚고, 시계를 켭니다. 전화기를 상 옆에 세워 두십시오.</p></div>
-          <div className="card"><h3>카드가 없을 때</h3><p>워드댄싱카드를 화면에서 가르고 늘어놓고, 번호카드를 내려놓으며 소리 내어 말합니다.</p></div>
-          <div className="card"><h3>더 해 보는 세트</h3><p>상자에 든 세트를 다 해 보았다면, 판마다 세 세트를 더 맞춰 볼 수 있습니다.</p></div>
+          <div className="card"><h3>놀이 순서 보기</h3><p>판마다 할 일을 한 줄씩 짚어 주고, 시계를 켜 줍니다. 전화기를 상 옆에 세워 두고 따라 하십시오.</p></div>
+          <div className="card"><h3>화면에서 해 보기</h3><p>화면의 탁자에서 카드를 섞고, 뽑고, 끌어다 놓습니다. 말은 소리 내어 합니다.</p></div>
+          <div className="card"><h3>새 세트</h3><p>상자 속 세트를 다 해 보았다면, 판마다 새 세트 셋으로 같은 놀이를 또 합니다.</p></div>
         </div>
         <p className="center gap"><Link href="/cho/read">읽기 자료</Link> · <Link href="/record">내 기록</Link></p>
       </section>

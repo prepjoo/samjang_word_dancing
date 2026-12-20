@@ -13,7 +13,7 @@ export default function PassPage() {
     savePass({ all: j.all, open: j.open, code }); setOk(true);
   };
   return (<main className="wrap narrow">
-    <span className="tag">카드 한 벌에 든 코드</span><h1>코드 넣기</h1>
+    <span className="tag">카드 상자에 든 코드</span><h1>코드 넣기</h1>
     {open ? <p className="note">지금은 모든 판이 열려 있습니다. 코드를 넣지 않아도 됩니다.</p>
       : ok ? <p className="note">코드를 확인했습니다. 이 기기에서 모든 판이 열렸습니다.</p>
         : <div className="card"><p>카드 상자 안의 코드를 넣으면 셋째 판부터 맺음까지 화면 도구가 열립니다. 코드는 이 기기에만 기억해 둡니다.</p>
