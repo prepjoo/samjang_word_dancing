@@ -24,7 +24,7 @@ export default function StepShell({ ed, data, step, man, boxes, prev, next }: { 
   const done = (what: string) => { addLog(ed, step.id, what); setN((x) => x + 1); };
   const mins = parseInt(two ? step.mins[1] : step.mins[0], 10) || 0;
   const p: P = { ed, data, step, done };
-  return (<main className="wrap narrow">
+  return (<main className={step.kind === 'dance' && view === 'play' ? 'wrap' : 'wrap narrow'}>
     <p className="muted" style={{ margin: 0 }}><Link href={`/${ed}`}>← 모든 판 보기</Link></p>
     <div className="shead">
       <div><span className="tag">{step.no} · {only2 ? `두 시간 할 때만 · ${step.mins[1]}` : `${step.mins[0]}쯤 (두 시간 할 때는 ${step.mins[1]})`}</span><h1>{step.name}</h1>
